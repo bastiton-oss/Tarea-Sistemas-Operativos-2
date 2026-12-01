@@ -2,17 +2,17 @@
 
 
 
-##Compilación
+## Compilación
 ```bash
 make
 ```
 
-##Ejecución
+## Ejecución
 ```bash
 ./rw <modo> <politica> <L> <E> <K> <dur_lec_us> <dur_esc_us> [notraza]
 ```
 
-##Reproducir E1
+## Reproducir E1
 Ejecuta 5 veces cada configuración y política:
 
 ```bash
@@ -28,7 +28,7 @@ done
 
 
 
-##Reproducir E2
+## Reproducir E2
 Ejecuta 5 veces cada configuración en política `escritores` con `notraza`:
 
 ```bash
