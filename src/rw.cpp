@@ -9,6 +9,7 @@
 #include <system_error>
 #include <thread>
 #include <vector>
+#include <iomanip>
 
 #include "control_atomico_rw.h"
 #include "control_rw.h"
@@ -70,7 +71,7 @@ int main(int argc, char* argv[]) {
         notraza = true;
     }
 
-    if (L < 1 || E < 1 || (L + E) > 1000 || K < 1 || dur_lec_us < 0 || dur_esc_us < 0) {
+    if (L < 1 || E < 1 || L > 1000 || E > 1000 || (L + E) > 1000 || K < 1 || dur_lec_us < 0 || dur_esc_us < 0) {
         std::cerr << "Error: parametros fuera de rango (L>=1, E>=1, L+E<=1000, K>=1, dur>=0).\n";
         return 1;
     }
@@ -240,26 +241,28 @@ int main(int argc, char* argv[]) {
         correcto = correcto && resultado_traza.ok;
     }
 
+    std::cout << std::fixed << std::setprecision(2);
     std::cout << "modo=" << modo
-              << " politica=" << pol_str
-              << " ops=" << (L + E) * K
-              << " version=" << reg.version
-              << " doble_version=" << reg.doble_version
-              << " inconsistencias=" << diag.inconsistencias.load()
-              << " violaciones_exclusion=" << diag.violaciones_exclusion.load()
-              << " max_lectoras=" << diag.max_lectoras.load()
-              << " tiempo_pared_ms=" << pared_ms
-              << " tiempo_cpu_ms=" << cpu_ms
-              << " espera_lec_prom_us=" << prom_esp_lec
-              << " espera_lec_max_us=" << max_esp_lec
-              << " espera_esc_prom_us=" << prom_esp_esc
-              << " espera_esc_max_us=" << max_esp_esc
-              << " correcto=" << (correcto ? "SI" : "NO");
+              << "  politica=" << pol_str
+              << "  L=" << L << "  E=" << E << "  K=" << K
+              << "  dur=(" << dur_lec_us << "," << dur_esc_us << ")us"
+              << "  ops=" << (L + E) * K << "\n"
+              << "version=" << reg.version
+              << "  doble_version=" << reg.doble_version
+              << "  inconsistencias=" << diag.inconsistencias.load()
+              << "  violaciones_exclusion=" << diag.violaciones_exclusion.load()
+              << "  max_lectoras=" << diag.max_lectoras.load() << "\n"
+              << "tiempo_pared_ms=" << pared_ms
+              << "  tiempo_cpu_ms=" << cpu_ms << "\n"
+              << "espera_lec_prom_us=" << prom_esp_lec
+              << "  espera_lec_max_us=" << max_esp_lec
+              << "  espera_esc_prom_us=" << prom_esp_esc
+              << "  espera_esc_max_us=" << max_esp_esc << "\n";
 
     if (modo == "cond" && !notraza && monitor_ptr != nullptr) {
-        std::cout << " traza_eventos=" << traza_eventos
-                  << " politica_ok=" << (resultado_traza.ok ? "SI" : "NO")
-                  << " evidencia=" << resultado_traza.evidencia;
+        std::cout << "traza_eventos=" << traza_eventos
+                  << "  politica_ok=" << (resultado_traza.ok ? "SI" : "NO")
+                  << "  evidencia=" << resultado_traza.evidencia << "\n";
     } else if (modo == "atomic") {
         FallosAdmision tot{};
         for (const auto& f : fallos_lec) {
@@ -271,12 +274,16 @@ int main(int argc, char* argv[]) {
             tot.recurso_ocupado += f.recurso_ocupado;
             tot.cas_fallido += f.cas_fallido;
         }
-        std::cout << " fallos_recurso_ocupado=" << tot.recurso_ocupado
-                  << " fallos_escritoras_esperando=" << tot.escritoras_esperando
-                  << " fallos_cas=" << tot.cas_fallido;
+        std::cout << "fallos_recurso_ocupado=" << tot.recurso_ocupado
+                  << "  fallos_escritoras_esperando=" << tot.escritoras_esperando
+                  << "  fallos_cas=" << tot.cas_fallido << "\n";
     }
-    std::cout << "\n";
-    if (!resultado_traza.ok) std::cerr << resultado_traza.detalle << "\n";
+
+    std::cout << "correcto=" << (correcto ? "SI" : "NO") << "\n\n";
+
+    if (modo == "cond" && !notraza && monitor_ptr != nullptr && !resultado_traza.ok) {
+        std::cerr << resultado_traza.detalle << "\n";
+    }
 
     return correcto ? 0 : 1;
 }

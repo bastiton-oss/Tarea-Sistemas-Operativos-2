@@ -17,6 +17,13 @@ public:
     static FallosAdmision fallos_hebra_actual() { return fallos; }
 
 private:
+    //Formato de la palabra de 64 bits (estado):
+    //Bits [0-15] (16 bits): lectoras activas
+    //Bit  [16] (1 bit)  : escritora activa
+    //Bits [17-31] (15 bits): sin uso
+    //Bits [32-47] (16 bits): escritoras esperando
+    //Bits [48-63] (16 bits): sin uso
+    //Con L + E <= 1000 (R1), tanto lectores activos como escritores esperando son a lo sumo 1000 << 65535, por lo que ningun campo puede desbordarse ni propagar acarreo a campos vecinos.
     static constexpr std::uint64_t UNA_LECTORA   = 1ULL;
     static constexpr std::uint64_t MASK_LECTORAS = 0xFFFFULL;           
     static constexpr std::uint64_t ESCRITORA_ACT = 1ULL << 16;
