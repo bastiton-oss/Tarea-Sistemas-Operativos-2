@@ -41,20 +41,22 @@ done
 ```
 ## Fragmentos de traza del anexo
 
-El programa tools/trazas_anexo.cpp ejecuta el monitor con una politica,
-verifica la traza con verificar_traza() y muestra un fragmento alrededor
-del primer evento que cuenta como evidencia de la regla de prioridad.
+El programa tools/trazas_anexo.cpp ejecuta el monitor con una politica, verifica la traza con verificar_traza() y muestra un fragmento alrededor del primer evento que cuenta como evidencia de la regla de prioridad.
 
-Compilacion (desde la raiz del repositorio):
+## Compilacion:
 
+```bash
     g++ -std=c++17 -O2 -Wall -Wextra -pthread -Isrc tools/trazas_anexo.cpp src/monitor_rw.cpp src/monitor_fifo.cpp src/verificador.cpp -o trazas_anexo
+```
 
-Ejecucion (una vez por politica):
+## Ejecucion (una vez por politica):
 
+```bash
     ./trazas_anexo lectores 8 1 200 1000 100
     ./trazas_anexo escritores 2 6 100 500 200
     ./trazas_anexo fifo 6 2 100 200 500
+```
 
-Formato de salida: indice de la anotacion, hebra (L = lectora, E = escritora),
-accion (Pide/Entra/Sale), turno (solo FIFO) y el estado reconstruido
-(lectoras/escritoras activas y pendientes). "<-- evidencia" marca el evento.
+Formato de salida: indice de la anotacion, hebra (L = lectora, E = escritora), accion (Pide/Entra/Sale), turno (solo FIFO) y el estado reconstruido (lectoras/escritoras activas y pendientes). "<-- evidencia" marca el evento.
+
+ 
